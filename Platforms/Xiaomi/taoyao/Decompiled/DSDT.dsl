@@ -25843,11 +25843,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
 
         Device (TSC1)
         {
-            Name (_HID, "GDGT9897")  // _HID: Hardware ID
+            Name (_HID, "GDGT9916")  // _HID: Hardware ID
             Name (_CID, Package ()
             {
-                "GDGT9916",
-                "GTX09916",
+                "GTX09916", 
                 "GDIX9916"
             })  // _CID: Compatible ID
             Name (_UID, 0x01)
@@ -25868,7 +25867,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Name (RBUF, ResourceTemplate ()
                 {
                     SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
-                        ControllerInitiated, 0x005B8D80, ClockPolarityLow,
+                        ControllerInitiated, 0x004C4B40, ClockPolarityLow,
                         ClockPhaseFirst, "\_SB.SP14",
                         0x00, ResourceConsumer, , Exclusive,
                         )

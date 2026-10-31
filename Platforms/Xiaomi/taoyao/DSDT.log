@@ -1,0 +1,9 @@
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20251212
+Copyright (c) 2000 - 2025 Intel Corporation
+
+ASL Input:     DSDT.dsl - 1197084 bytes   4052 keywords      0 source lines
+AML Output:    DSDT.aml -  111007 bytes   2507 opcodes    1545 named objects
+
+Compilation successful. 0 Errors, 49 Warnings, 289 Remarks, 1382 Optimizations, 5 Constants Folded
