@@ -25843,18 +25843,22 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
 
         Device (TSC1)
         {
-            Name (_HID, "GDGT9916")  // _HID: Hardware ID
+            Name (_HID, "GDGT9897")  // _HID: Hardware ID
             Name (_CID, Package ()
             {
-                "GDGT9897",
-                "GTX09916",
-                "GDIX9916"
+                "GDGT9916", 
+                "GTX09916", 
+                "GDIX9916", 
+                "FTS3680", 
+                "FT3680", 
+                "FOCAL3680"
             })  // _CID: Compatible ID
             Name (_UID, 0x01)
-            Method (_STA, 0, NotSerialized)
+            Method (_STA, 0, NotSerialized)  // _STA: Status
             {
                 Return (0x0F)
             }
+
             Alias (\_SB.PSUB, _SUB)
             Name (_DEP, Package (0x03)  // _DEP: Dependencies
             {
@@ -25868,20 +25872,14 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 {
                     SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
                         ControllerInitiated, 0x005B8D80, ClockPolarityLow,
-                        ClockPhaseFirst, "\\_SB.SP14",
+                        ClockPhaseFirst, "\_SB.SP14",
                         0x00, ResourceConsumer, , Exclusive,
                         )
                     GpioInt (Edge, ActiveLow, ExclusiveAndWake, PullUp, 0x0000,
-                        "\\_SB.GIO0", 0x00, ResourceConsumer, ,
+                        "\_SB.GIO0", 0x00, ResourceConsumer, ,
                         )
                         {   // Pin list
                             0x0051
-                        }
-                    GpioIo (Exclusive, PullNone, 0x0000, 0x0000, IoRestrictionOutputOnly,
-                        "\\_SB.GIO0", 0x00, ResourceConsumer, ,
-                        )
-                        {
-                            0x0069
                         }
                 })
                 Return (RBUF) /* \_SB_.TSC1._CRS.RBUF */
@@ -25889,7 +25887,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
 
             Name (PGID, Buffer (0x0A)
             {
-                "\\_SB.TSC1"
+                "\_SB.TSC1"
             })
             Name (DBUF, Buffer (DBFL){})
             CreateByteField (DBUF, Zero, STAT)
@@ -25930,53 +25928,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 {
                     \_SB.PEP0.FLD0 = DBUF /* \_SB_.TSC1.DBUF */
                 }
-            }
-        }
-
-        Device (TSC2)
-        {
-            Name (_HID, "FTS3680")  // _HID: Hardware ID
-            Name (_CID, Package ()
-            {
-                "FT3680",
-                "FOCAL3680"
-            })  // _CID: Compatible ID
-            Name (_UID, 0x02)  // _UID: Unique ID
-            Method (_STA, 0, NotSerialized)  // _STA: Status
-            {
-                Return (0x0F)
-            }
-
-            Alias (\_SB.PSUB, _SUB)
-            Name (_DEP, Package (0x03)
-            {
-                \_SB.PEP0,
-                \_SB.GIO0, 
-                \_SB.SP14
-            })
-            Method (_CRS, 0, NotSerialized)
-            {
-                Name (RBUF, ResourceTemplate ()
-                {
-                    SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
-                        ControllerInitiated, 0x004C4B40, ClockPolarityLow,
-                        ClockPhaseFirst, "\\_SB.SP14",
-                        0x00, ResourceConsumer, , Exclusive,
-                        )
-                    GpioInt (Edge, ActiveLow, ExclusiveAndWake, PullUp, 0x0000,
-                        "\\_SB.GIO0", 0x00, ResourceConsumer, ,
-                        )
-                        {
-                            0x0051
-                        }
-                    GpioIo (Exclusive, PullNone, 0x0000, 0x0000, IoRestrictionOutputOnly,
-                        "\\_SB.GIO0", 0x00, ResourceConsumer, ,
-                        )
-                        {
-                            0x0069
-                        }
-                })
-                Return (RBUF)
             }
         }
 
