@@ -25867,7 +25867,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Name (RBUF, ResourceTemplate ()
                 {
                     SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
-                        ControllerInitiated, 0x005B8D80, ClockPolarityLow,
+                        ControllerInitiated, 0x004C4B40, ClockPolarityLow,
                         ClockPhaseFirst, "\\_SB.SP14",
                         0x00, ResourceConsumer, , Exclusive,
                         )
@@ -25910,8 +25910,30 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Return (0x03)
             }
 
+            OperationRegion (TRST, SystemMemory, 0x0F169000, 0x08)
+            Field (TRST, DWordAcc, NoLock, Preserve)
+            {
+                RCFG,   32, 
+                ROUT,   32
+            }
+
+            Method (HRST, 0, NotSerialized)
+            {
+                RCFG = 0x00000280
+                ROUT = 0x00000000
+                Sleep (0x0A)
+                ROUT = 0x00000002
+                Sleep (0x3C)
+            }
+
+            Method (_INI, 0, NotSerialized)
+            {
+                HRST ()
+            }
+
             Method (_PS0, 0, NotSerialized)  // _PS0: Power State 0
             {
+                HRST ()
                 DEID = Buffer (ESNL){}
                 DVAL = Zero
                 DEID = PGID /* \_SB_.TSC1.PGID */
@@ -25944,7 +25966,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_UID, 0x02)  // _UID: Unique ID
             Method (_STA, 0, NotSerialized)  // _STA: Status
             {
-                Return (0x0F)
+                Return (Zero)
             }
 
             Alias (\_SB.PSUB, _SUB)
