@@ -25846,12 +25846,9 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_HID, "GDGT9897")  // _HID: Hardware ID
             Name (_CID, Package ()
             {
-                "GDGT9916", 
-                "GTX09916", 
-                "GDIX9916", 
-                "FTS3680", 
-                "FT3680", 
-                "FOCAL3680"
+                "GDGT9916",
+                "GTX09916",
+                "GDIX9916"
             })  // _CID: Compatible ID
             Name (_UID, 0x01)
             Method (_STA, 0, NotSerialized)  // _STA: Status
