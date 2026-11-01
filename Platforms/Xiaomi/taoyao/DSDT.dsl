@@ -16118,7 +16118,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Return (AINF) /* \_SB_.GPU0.RESI.AINF */
             }
 
-            Method (_ROM, 2, NotSerialized)  // _ROM: Read-Only Memory
+            Method (_ROM, 3, NotSerialized)  // _ROM: Read-Only Memory
             {
                 Name (PCFG, Buffer (0x2CC6)
                 {
