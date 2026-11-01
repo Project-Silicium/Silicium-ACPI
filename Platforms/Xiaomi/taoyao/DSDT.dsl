@@ -25856,9 +25856,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             }
 
             Alias (\_SB.PSUB, _SUB)
-            Name (_DEP, Package (0x03)  // _DEP: Dependencies
+            Name (_DEP, Package (0x04)  // _DEP: Dependencies
             {
                 \_SB.PEP0, 
+                \_SB.ABD, 
                 \_SB.GIO0, 
                 \_SB.SP14
             })
@@ -25874,8 +25875,14 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                     GpioInt (Edge, ActiveLow, ExclusiveAndWake, PullUp, 0x0000,
                         "\_SB.GIO0", 0x00, ResourceConsumer, ,
                         )
-                        {   // Pin list
+                        {   // Pin list (GPIO 81 IRQ)
                             0x0051
+                        }
+                    GpioIo (Exclusive, PullUp, 0x0000, 0x0000, IoRestrictionOutputOnly,
+                        "\_SB.GIO0", 0x00, ResourceConsumer, ,
+                        )
+                        {   // Pin list (GPIO 105 Reset)
+                            0x0069
                         }
                 })
                 Return (RBUF) /* \_SB_.TSC1._CRS.RBUF */
@@ -25909,10 +25916,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 DEID = Buffer (ESNL){}
                 DVAL = Zero
                 DEID = PGID /* \_SB_.TSC1.PGID */
-                If (\_SB.ABD.AVBL)
-                {
-                    \_SB.PEP0.FLD0 = DBUF /* \_SB_.TSC1.DBUF */
-                }
+                \_SB.PEP0.FLD0 = DBUF /* \_SB_.TSC1.DBUF */
             }
 
             Method (_PS3, 0, NotSerialized)  // _PS3: Power State 3
@@ -25920,10 +25924,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 DEID = Buffer (ESNL){}
                 DVAL = 0x03
                 DEID = PGID /* \_SB_.TSC1.PGID */
-                If (\_SB.ABD.AVBL)
-                {
-                    \_SB.PEP0.FLD0 = DBUF /* \_SB_.TSC1.DBUF */
-                }
+                \_SB.PEP0.FLD0 = DBUF /* \_SB_.TSC1.DBUF */
             }
         }
 
