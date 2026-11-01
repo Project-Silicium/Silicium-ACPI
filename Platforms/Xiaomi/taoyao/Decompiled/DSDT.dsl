@@ -343,9 +343,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 }
             }
 
-            Method (_DIS, 0, NotSerialized)  // _DIS: Disable Device
-            {
-            }
+
         }
 
         Device (SDC2)
@@ -390,9 +388,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Return (RBUF) /* \_SB_.SDC2._CRS.RBUF */
             }
 
-            Method (_DIS, 0, NotSerialized)  // _DIS: Disable Device
-            {
-            }
+
 
             Method (_STA, 0, NotSerialized)  // _STA: Status
             {
@@ -411,6 +407,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_UID, Zero)  // _UID: Unique ID
             OperationRegion (ROP1, GenericSerialBus, Zero, 0x0100)
             Name (AVBL, Zero)
+            OperationRegion (GREG, GeneralPurposeIO, Zero, One)
             Method (_REG, 2, NotSerialized)  // _REG: Region Availability
             {
                 If ((Arg0 == 0x09))
@@ -636,6 +633,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                             }
                             Else
                             {
+                                Return (Buffer (One)
+                                {
+                                     0x00
+                                })
                             }
 
                             Break
@@ -651,6 +652,11 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
 
                     Break
                 }
+
+                Return (Buffer (One)
+                {
+                     0x00
+                })
             }
         }
 
@@ -2862,6 +2868,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 {
                     Return ("CRD07280")
                 }
+                Return (\_SB.PSUB)
             }
 
             Method (_DSM, 4, NotSerialized)  // _DSM: Device-Specific Method
@@ -16111,7 +16118,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Return (AINF) /* \_SB_.GPU0.RESI.AINF */
             }
 
-            Method (_ROM, 3, NotSerialized)  // _ROM: Read-Only Memory
+            Method (_ROM, 2, NotSerialized)  // _ROM: Read-Only Memory
             {
                 Name (PCFG, Buffer (0x2CC6)
                 {
@@ -20400,6 +20407,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             }
 
             Name (GABL, Zero)
+            OperationRegion (GREG, GeneralPurposeIO, Zero, One)
             Method (_REG, 2, NotSerialized)  // _REG: Region Availability
             {
                 If ((Arg0 == 0x08))
@@ -20454,7 +20462,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                     {
                         Acquire (\_SB.ECMX, 0xFFFF)
                         Local0 = Zero
-                        If (CondRefOf (\_SB.IC11, Local1))
+                        If (CondRefOf (\_SB.IC11))
                         {
                             If (\_SB.IC11.AVBL)
                             {
@@ -20515,6 +20523,11 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                          0x00                                             // .
                     })
                 }
+
+                Return (Buffer (One)
+                {
+                     0x00
+                })
             }
         }
 
@@ -20810,6 +20823,11 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                         Break
                     }
                 }
+
+                Return (Buffer (One)
+                {
+                     0x00
+                })
             }
 
             Name (_S0W, 0x04)  // _S0W: S0 Device Wake State
@@ -20907,6 +20925,11 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                             Break
                         }
                     }
+
+                    Return (Buffer (One)
+                    {
+                         0x00
+                    })
                 }
             }
         }
@@ -21185,6 +21208,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                 }
                                 Else
                                 {
+                                    Return (Buffer (One)
+                                    {
+                                         0x00
+                                    })
                                 }
 
                                 Break
@@ -21200,6 +21227,11 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
 
                         Break
                     }
+
+                    Return (Buffer (One)
+                    {
+                         0x00
+                    })
                 }
             }
         }
@@ -23749,7 +23781,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                             {
                                                  0x1D                                             // .
                                             })
-                                            Break
                                         }
                                         Else
                                         {
@@ -23757,7 +23788,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                             {
                                                  0x01                                             // .
                                             })
-                                            Break
                                         }
 
                                         Break
@@ -23767,22 +23797,18 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                     {
                                          0x00                                             // .
                                     })
-                                    Break
                                 }
                                 ElseIf ((_T_1 == 0x02))
                                 {
                                     Return (Zero)
-                                    Break
                                 }
                                 ElseIf ((_T_1 == 0x03))
                                 {
                                     Return (Zero)
-                                    Break
                                 }
                                 ElseIf ((_T_1 == 0x04))
                                 {
                                     Return (0x02)
-                                    Break
                                 }
                                 Else
                                 {
@@ -23790,7 +23816,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                     {
                                          0x00                                             // .
                                     })
-                                    Break
                                 }
 
                                 Break
@@ -23802,7 +23827,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                             {
                                  0x00                                             // .
                             })
-                            Break
                         }
 
                         Break
@@ -23912,7 +23936,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                             {
                                                  0x03                                             // .
                                             })
-                                            Break
                                         }
                                         Else
                                         {
@@ -23920,7 +23943,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                             {
                                                  0x01                                             // .
                                             })
-                                            Break
                                         }
 
                                         Break
@@ -23930,12 +23952,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                     {
                                          0x00                                             // .
                                     })
-                                    Break
                                 }
                                 ElseIf ((_T_1 == One))
                                 {
                                     Return (0x20)
-                                    Break
                                 }
                                 Else
                                 {
@@ -23943,7 +23963,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                     {
                                          0x00                                             // .
                                     })
-                                    Break
                                 }
 
                                 Break
@@ -23967,7 +23986,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                             {
                                                  0x03                                             // .
                                             })
-                                            Break
                                         }
                                         Else
                                         {
@@ -23975,7 +23993,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                             {
                                                  0x01                                             // .
                                             })
-                                            Break
                                         }
 
                                         Break
@@ -23985,12 +24002,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                     {
                                          0x00                                             // .
                                     })
-                                    Break
                                 }
                                 ElseIf ((_T_3 == One))
                                 {
                                     Return (0x39)
-                                    Break
                                 }
                                 Else
                                 {
@@ -23998,7 +24013,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                     {
                                          0x00                                             // .
                                     })
-                                    Break
                                 }
 
                                 Break
@@ -24010,7 +24024,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                             {
                                  0x00                                             // .
                             })
-                            Break
                         }
 
                         Break
@@ -24042,7 +24055,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 \_SB.PEP0
             })
             Name (_S0W, 0x03)  // _S0W: S0 Device Wake State
-            Name (_ADR, Zero)  // _ADR: Address
+            // Name (_ADR, Zero)  // _ADR: Address (commented out to satisfy ACPI spec)
             Name (_CRS, ResourceTemplate ()  // _CRS: Current Resource Settings
             {
                 Memory32Fixed (ReadWrite,
@@ -24141,7 +24154,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                         {
                                              0x1D                                             // .
                                         })
-                                        Break
                                     }
                                     Else
                                     {
@@ -24149,7 +24161,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                         {
                                              0x01                                             // .
                                         })
-                                        Break
                                     }
 
                                     Break
@@ -24159,22 +24170,18 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                 {
                                      0x00                                             // .
                                 })
-                                Break
                             }
                             ElseIf ((_T_1 == 0x02))
                             {
                                 Return (Zero)
-                                Break
                             }
                             ElseIf ((_T_1 == 0x03))
                             {
                                 Return (Zero)
-                                Break
                             }
                             ElseIf ((_T_1 == 0x04))
                             {
                                 Return (0x02)
-                                Break
                             }
                             Else
                             {
@@ -24182,7 +24189,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                                 {
                                      0x00                                             // .
                                 })
-                                Break
                             }
 
                             Break
@@ -24194,7 +24200,6 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                         {
                              0x00                                             // .
                         })
-                        Break
                     }
 
                     Break
@@ -25869,17 +25874,17 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 {
                     SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
                         ControllerInitiated, 0x004C4B40, ClockPolarityLow,
-                        ClockPhaseFirst, "\_SB.SP14",
+                        ClockPhaseFirst, "\\_SB.SP14",
                         0x00, ResourceConsumer, , Exclusive,
                         )
                     GpioInt (Edge, ActiveLow, ExclusiveAndWake, PullUp, 0x0000,
-                        "\_SB.GIO0", 0x00, ResourceConsumer, ,
+                        "\\_SB.GIO0", 0x00, ResourceConsumer, ,
                         )
                         {   // Pin list (GPIO 81 IRQ)
                             0x0051
                         }
                     GpioIo (Exclusive, PullUp, 0x0000, 0x0000, IoRestrictionOutputOnly,
-                        "\_SB.GIO0", 0x00, ResourceConsumer, ,
+                        "\\_SB.GIO0", 0x00, ResourceConsumer, ,
                         )
                         {   // Pin list (GPIO 105 Reset)
                             0x0069
@@ -25890,7 +25895,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
 
             Name (PGID, Buffer (0x0A)
             {
-                "\_SB.TSC1"
+                "\\_SB.TSC1"
             })
             Name (DBUF, Buffer (DBFL){})
             CreateByteField (DBUF, Zero, STAT)
@@ -26143,4 +26148,3 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
         }
     }
 }
-
