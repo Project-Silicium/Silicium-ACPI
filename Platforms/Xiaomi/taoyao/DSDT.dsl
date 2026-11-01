@@ -25873,7 +25873,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Name (RBUF, ResourceTemplate ()
                 {
                     SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
-                        ControllerInitiated, 0x004C4B40, ClockPolarityLow,
+                        ControllerInitiated, 0x005B8D80, ClockPolarityLow,
                         ClockPhaseFirst, "\\_SB.SP14",
                         0x00, ResourceConsumer, , Exclusive,
                         )
