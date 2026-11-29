@@ -51,7 +51,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x100,
       .PerformanceInterruptGsiv      = 128,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 0,
+      .CPUInterfaceNumber            = 4,
       .AcpiProcessorUid              = 0,
       .ProcessorPowerEfficiencyClass = 0
     },
@@ -69,7 +69,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x101,
       .PerformanceInterruptGsiv      = 129,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 1,
+      .CPUInterfaceNumber            = 5,
       .AcpiProcessorUid              = 1,
       .ProcessorPowerEfficiencyClass = 0
     },
@@ -87,7 +87,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x102,
       .PerformanceInterruptGsiv      = 130,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 2,
+      .CPUInterfaceNumber            = 6,
       .AcpiProcessorUid              = 2,
       .ProcessorPowerEfficiencyClass = 0
     },
@@ -105,7 +105,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x103,
       .PerformanceInterruptGsiv      = 131,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 3,
+      .CPUInterfaceNumber            = 7,
       .AcpiProcessorUid              = 3,
       .ProcessorPowerEfficiencyClass = 0
     },
@@ -123,7 +123,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x200,
       .PerformanceInterruptGsiv      = 250,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 4,
+      .CPUInterfaceNumber            = 2,
       .AcpiProcessorUid              = 4,
       .ProcessorPowerEfficiencyClass = 0
     },
@@ -141,7 +141,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x201,
       .PerformanceInterruptGsiv      = 251,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 5,
+      .CPUInterfaceNumber            = 3,
       .AcpiProcessorUid              = 5,
       .ProcessorPowerEfficiencyClass = 0
     },
@@ -159,7 +159,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x000,
       .PerformanceInterruptGsiv      = 114,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 6,
+      .CPUInterfaceNumber            = 0,
       .AcpiProcessorUid              = 6,
       .ProcessorPowerEfficiencyClass = 1
     },
@@ -177,7 +177,7 @@ EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
       .MPIDR                         = 0x001,
       .PerformanceInterruptGsiv      = 115,
       .VGICMaintenanceInterrupt      = 25,
-      .CPUInterfaceNumber            = 7,
+      .CPUInterfaceNumber            = 1,
       .AcpiProcessorUid              = 7,
       .ProcessorPowerEfficiencyClass = 1
     }
