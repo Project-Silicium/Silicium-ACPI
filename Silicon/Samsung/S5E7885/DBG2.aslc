@@ -1,0 +1,124 @@
+#include <Library/PcdLib.h>
+
+#include <IndustryStandard/Acpi.h>
+#include <IndustryStandard/DebugPort2Table.h>
+
+#define KDNET_DWC3_REGISTER_SPACE       0
+#define KDNET_DWC3_POST_RESET           2
+#define KDNET_FIX2_SIGNATURE            SIGNATURE_32 ('2', 'X', 'I', 'F')
+
+#define EXYNOS7885_DWC3_DCFG            0xC700
+#define EXYNOS7885_DWC3_DCFG_SPEED_MASK 0x00000007U
+#define EXYNOS7885_DWC3_DCFG_HIGHSPEED  0x00000000U
+
+#pragma pack(1)
+
+typedef struct {
+  UINT8   RegisterSpace;
+  UINT8   Phase;
+  UINT16  Reserved;
+  UINT32  RegisterOffset;
+  UINT32  AndMask;
+  UINT32  OrMask;
+} KDNET_DWC3_FIXUP;
+
+typedef struct {
+  UINT32             TransportHeader;
+  UINT32             Signature;
+  UINT32             FixupCount;
+  KDNET_DWC3_FIXUP   Fixups[8];
+} KDNET_DWC3_OEM_DATA;
+
+typedef struct {
+  EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT  Info;
+  EFI_ACPI_6_6_GENERIC_ADDRESS_STRUCTURE         BaseAddressRegister;
+  UINT32                                         AddressSize;
+  UINT8                                          NameSpaceString[10];
+  KDNET_DWC3_OEM_DATA                            OemData;
+} DBG2_DEBUG_DEVICE_INFORMATION;
+
+typedef struct {
+  EFI_ACPI_DEBUG_PORT_2_DESCRIPTION_TABLE  Description;
+  DBG2_DEBUG_DEVICE_INFORMATION            Device;
+} DBG2_TABLE;
+
+#pragma pack()
+
+//
+// DBG2 Table
+//
+DBG2_TABLE Dbg2Table = {
+  //
+  // ACPI Table Header
+  //
+  .Description = {
+    .Header = {
+      .Signature                       = EFI_ACPI_6_6_DEBUG_PORT_2_TABLE_SIGNATURE,
+      .Length                          = sizeof (DBG2_TABLE),
+      .Revision                        = EFI_ACPI_DEBUG_PORT_2_TABLE_REVISION,
+      .OemId                           = {'S', 'A', 'M', 'S', 'U', 'N'},
+      .OemTableId                      = FixedPcdGet64 (PcdAcpiDefaultOemTableId),
+      .OemRevision                     = FixedPcdGet32 (PcdAcpiDefaultOemRevision),
+      .CreatorId                       = FixedPcdGet32 (PcdAcpiDefaultCreatorId),
+      .CreatorRevision                 = FixedPcdGet32 (PcdAcpiDefaultCreatorRevision)
+    },
+
+    .OffsetDbgDeviceInfo               = OFFSET_OF (DBG2_TABLE, Device),
+    .NumberDbgDeviceInfo               = 1
+  },
+
+  //
+  // Debug Device Information
+  //
+  .Device = {
+    .Info = {
+      .Revision                        = EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT_REVISION,
+      .Length                          = sizeof (DBG2_DEBUG_DEVICE_INFORMATION),
+      .NumberofGenericAddressRegisters = 1,
+      .NameSpaceStringLength           = 10,
+      .NameSpaceStringOffset           = OFFSET_OF (DBG2_DEBUG_DEVICE_INFORMATION, NameSpaceString),
+      .OemDataLength                   = 140,
+      .OemDataOffset                   = OFFSET_OF (DBG2_DEBUG_DEVICE_INFORMATION, OemData),
+      .PortType                        = EFI_ACPI_DBG2_PORT_TYPE_NET,
+      .PortSubtype                     = 0x5143,
+      .Reserved                        = {0x00, 0x00},
+      .BaseAddressRegisterOffset       = OFFSET_OF (DBG2_DEBUG_DEVICE_INFORMATION, BaseAddressRegister),
+      .AddressSizeOffset               = OFFSET_OF (DBG2_DEBUG_DEVICE_INFORMATION, AddressSize)
+    },
+
+    .BaseAddressRegister = {
+      .AddressSpaceId                  = EFI_ACPI_6_6_SYSTEM_MEMORY,
+      .RegisterBitWidth                = 0x20,
+      .RegisterBitOffset               = 0x00,
+      .AccessSize                      = 0x20,
+      .Address                         = 0x13600000
+    },
+
+    .AddressSize                       = 0x00010000,
+
+    .NameSpaceString                   = {'\\', '_', 'S', 'B', '.', 'U', 'R', 'S', '0', '\0'},
+
+    //
+    // OEM Data.
+    //
+    .OemData = {
+      .TransportHeader = 0x00000005,
+      .Signature       = KDNET_FIX2_SIGNATURE,
+      .FixupCount      = 1,
+      .Fixups = {
+        {
+          .RegisterSpace  = KDNET_DWC3_REGISTER_SPACE,
+          .Phase          = KDNET_DWC3_POST_RESET,
+          .RegisterOffset = EXYNOS7885_DWC3_DCFG,
+          .AndMask        = ~EXYNOS7885_DWC3_DCFG_SPEED_MASK,
+          .OrMask         = EXYNOS7885_DWC3_DCFG_HIGHSPEED
+        }
+      }
+    }
+  }
+};
+
+//
+// DBG2 Table Reference
+//
+VOID *ReferenceAcpiTable = (VOID*)&Dbg2Table;
