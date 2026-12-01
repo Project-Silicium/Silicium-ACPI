@@ -9,6 +9,7 @@
   S5E7885/FADT.aslc
   S5E7885/GTDT.aslc
   S5E7885/MADT.aslc
+  S5E7885/DBG2.aslc
 
 [Binaries]
   ASL|Common/SSDT.aml
