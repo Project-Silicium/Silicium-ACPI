@@ -13,7 +13,7 @@
 
 [Binaries]
   ASL|Common/SSDT.aml
-  ASL|S5E7885/DSDT.aml
+  ASL|DSDT.aml
 
 [Packages]
   ArmPkg/ArmPkg.dec
