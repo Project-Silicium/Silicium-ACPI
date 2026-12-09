@@ -144,7 +144,7 @@ DefinitionBlock ("DSDT.aml", "DSDT", 2, "QCOM ", "KAMORTA ", 3)
             Device (USB0)
             {
                 Name (_ADR, 0)
-                Name (_S0W, 3)
+                Name (_S0W, 0)
 
                 Name (_CRS, ResourceTemplate ()
                 {
@@ -248,7 +248,6 @@ DefinitionBlock ("DSDT.aml", "DSDT", 2, "QCOM ", "KAMORTA ", 3)
 
                 Method (PHYC, 0, Serialized)
                 {
-                    // TODO: Add Proper PHYC here.
                     Return ( Package () {} )
                 }
 
@@ -372,12 +371,105 @@ DefinitionBlock ("DSDT.aml", "DSDT", 2, "QCOM ", "KAMORTA ", 3)
 
                 Method (PHYC, 0, Serialized)
                 {
-                    // TODO: Add Proper PHYC here.
                     Return ( Package () {} )
                 }
 
                 Method (_STA, 0, NotSerialized) { Return (0x00) }
             }
+        }
+
+        Device (SPMI)
+        {
+            Name (_HID, "KMRT2077")
+            Name (_CID, "PNP0CA2")
+            Name (_UID, 1)
+            Name (_CCA, 0)
+            Name (_CRS, ResourceTemplate ()
+            {
+                Memory32Fixed (ReadWrite, 0x01C00000, 0x02800000)
+                Interrupt (ResourceConsumer, Level, ActiveHigh, Shared, ,, ) { 0xD7 }
+            })
+
+            Method (CONF, 0, NotSerialized)
+            {
+                Name (XBUF, Buffer (0x1A)
+                {
+                    0x00, 0x01, 0x01, 0x01, 0xFF, 0x00, 0x02, 0x00,
+                    0x0A, 0x07, 0x04, 0x07, 0x01, 0xFF, 0x10, 0x01,
+                    0x00, 0x01, 0x01, 0xC0, 0x00, 0x00, 0x02, 0x80,
+                    0x00, 0x00
+                })
+                Return (XBUF)
+            }
+
+            Method (_SUB, 0, NotSerialized) { Return (\_SB.PSUB) }
+            Method (_STA, 0, NotSerialized) { Return (0x0F) }
+        }
+
+        Device (PMIC)
+        {
+            Name (_HID, "KMRT1984")
+            Name (_CID, "PNP0CA3")
+            Name (_DEP, Package () { \_SB.SPMI })
+
+            Name (PMCF, Package ()
+            {
+                0x02,
+
+                Package ()
+                {
+                    0x00,
+                    0x01
+                },
+
+                Package ()
+                {
+                    0x02,
+                    0x03
+                }
+            })
+
+            Method (_SUB, 0, NotSerialized) { Return (\_SB.PSUB) }
+            Method (_STA, 0, NotSerialized) { Return (0x0F) }
+        }
+
+        Device (PM01)
+        {
+            Name (_HID, "KMRT0228")
+            Name (_UID, 1)
+            Name (_DEP, Package () { \_SB.SPMI, \_SB.PMIC })
+
+            Name (_CRS, ResourceTemplate ()
+            {
+                Interrupt (ResourceConsumer, Level, ActiveHigh, Shared, ,, ) { 0xD7 }
+            })
+
+            Method (_DSM, 4, NotSerialized)
+            {
+                Switch (ToBuffer (Arg0))
+                {
+                    Case (ToUUID ("4F248F40-D5E2-499F-834C-27758EA1CD3F"))
+                    {
+                        Switch (ToInteger (Arg2))
+                        {
+                            Case (0)
+                            {
+                                Return (Buffer () { 0x03 })
+                            }
+
+                            Case (1)
+                            {
+                                Return (Package () { 0x00, 0x01 })
+                            }
+                        }
+                    }
+                }
+
+                Return (Buffer () { 0x00 })
+            }
+
+            Method (_SUB, 0, NotSerialized) { Return (\_SB.PSUB) }
+            Method (_STA, 0, NotSerialized) { Return (0x0F) }
         }
     }
 }
