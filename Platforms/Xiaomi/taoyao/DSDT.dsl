@@ -6671,7 +6671,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Package (0x04)
                 {
                     "DEVICE", 
-                    "\\_SB.ADSP.ADCM.AUDD.SPK1", 
+                    "\\_SB.SPK1", 
                     Package (0x03)
                     {
                         "DSTATE", 
@@ -6714,7 +6714,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
                 Package (0x04)
                 {
                     "DEVICE", 
-                    "\\_SB.ADSP.ADCM.AUDD.SPK2", 
+                    "\\_SB.SPK2", 
                     Package (0x03)
                     {
                         "DSTATE", 
@@ -14722,6 +14722,164 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             }
         }
 
+        Device (NFCD)
+        {
+            Name (_HID, "NXP1001")  // _HID: Hardware ID
+            Name (_CID, "ACPINXP1001")  // _CID: Compatible ID
+            Alias (\_SB.PSUB, _SUB)
+            Name (_DEP, Package (0x03)  // _DEP: Dependencies
+            {
+                \_SB.I2C5,
+                \_SB.GIO0,
+                \_SB.PEP0
+            })
+            OperationRegion (GVEN, SystemMemory, 0x0F126000, 0x10)
+            Field (GVEN, DWordAcc, NoLock, Preserve)
+            {
+                VENC,   32,
+                VENO,   32
+            }
+            OperationRegion (GFRM, SystemMemory, 0x0F128000, 0x10)
+            Field (GFRM, DWordAcc, NoLock, Preserve)
+            {
+                FRMC,   32,
+                FRMO,   32
+            }
+            Name (_CRS, ResourceTemplate ()  // _CRS: Current Resource Settings
+            {
+                I2cSerialBusV2 (0x0028, ControllerInitiated, 0x00061A80,
+                    AddressingMode7Bit, "\\_SB.I2C5",
+                    0x00, ResourceConsumer, , Exclusive,
+                    )
+                GpioInt (Level, ActiveHigh, Exclusive, PullDown, 0x0000,
+                    "\\_SB.GIO0", 0x00, ResourceConsumer, ,
+                    )
+                    {   // Pin list
+                        0x0029
+                    }
+            })
+
+            Method (POON, 0, NotSerialized)
+            {
+                VENC = 0x0200
+                VENO = 0x02
+            }
+
+            Method (POOF, 0, NotSerialized)
+            {
+                VENC = 0x0200
+                VENO = Zero
+            }
+
+            Method (FWON, 0, NotSerialized)
+            {
+                FRMC = 0x0200
+                FRMO = 0x02
+            }
+
+            Method (FWOF, 0, NotSerialized)
+            {
+                FRMC = 0x0200
+                FRMO = Zero
+            }
+
+            Method (_INI, 0, NotSerialized)
+            {
+                FWOF ()
+                POON ()
+            }
+
+            Method (_DSM, 4, NotSerialized)  // _DSM: Device-Specific Method
+            {
+                If ((Arg0 == ToUUID ("a2e7f6c4-9638-4485-9f12-6b4e20b60d63")))
+                {
+                    If ((Arg2 == Zero))
+                    {
+                        If ((Arg1 == One))
+                        {
+                            FWOF ()
+                            POOF ()
+                            Sleep (0x14)
+                            Return (Buffer (One)
+                            {
+                                0x0F
+                            })
+                        }
+                    }
+
+                    If ((Arg2 == 0x02))
+                    {
+                        If ((Arg3 == One))
+                        {
+                            POON ()
+                            Sleep (0x14)
+                        }
+
+                        If ((Arg3 == Zero))
+                        {
+                            POOF ()
+                            Sleep (0x14)
+                        }
+                    }
+
+                    If ((Arg2 == One))
+                    {
+                        If ((Arg3 == One))
+                        {
+                            FWON ()
+                            Sleep (0x14)
+                            POOF ()
+                            Sleep (0x14)
+                            POON ()
+                            Sleep (0x14)
+                        }
+
+                        If ((Arg3 == Zero))
+                        {
+                            FWOF ()
+                            Sleep (0x14)
+                            POOF ()
+                            Sleep (0x14)
+                            POON ()
+                            Sleep (0x14)
+                        }
+                    }
+
+                    If ((Arg2 == 0x03))
+                    {
+                        Return (Buffer (0x13)
+                        {
+                            0x9C, 0x1F, 0x38, 0x19, 0xA8, 0xB9, 0x4B, 0xAB,
+                            0xA1, 0xBA, 0xD0, 0x20, 0x76, 0x88, 0x2A, 0xE0,
+                            0x03, 0x01, 0x11
+                        })
+                    }
+                }
+                Return (Buffer (One) { 0x00 })
+            }
+
+            Method (_S1D, 0, NotSerialized) { Return (0x03) }
+            Method (_S2D, 0, NotSerialized) { Return (0x03) }
+            Method (_S3D, 0, NotSerialized) { Return (0x03) }
+
+            Method (_PS0, 0, NotSerialized)
+            {
+                FWOF ()
+                POON ()
+                Sleep (0x14)
+            }
+
+            Method (_PS3, 0, NotSerialized)
+            {
+                POOF ()
+            }
+
+            Method (_STA, 0, NotSerialized)
+            {
+                Return (0x0F)
+            }
+        }
+
         Device (UARD)
         {
             Name (_HID, "QCOM0A16")  // _HID: Hardware ID
@@ -14800,9 +14958,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_HID, "QCOM0A10")  // _HID: Hardware ID
             Alias (\_SB.PSUB, _SUB)
             Name (_UID, 0x0A)  // _UID: Unique ID
-            Name (_DEP, Package (0x01)  // _DEP: Dependencies
+            Name (_DEP, Package (0x02)  // _DEP: Dependencies
             {
-                \_SB.PEP0
+                \_SB.PEP0, 
+                \_SB.QGP1
             })
             Name (_CCA, Zero)  // _CCA: Cache Coherency Attribute
             Name (_STR, Unicode ("QUP_1_SE_1"))  // _STR: Description String
@@ -23585,51 +23744,123 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_CID, "QCOM0A67")  // _CID: Compatible ID
         }
 
-        Scope (\_SB.ADSP.ADCM.AUDD)
+        Scope (\_SB)
         {
             Device (SPK1)
             {
-                Name (_HID, "GTFA9873")  // _HID: Hardware ID
+                Name (_HID, "GTFA9874")  // _HID: Hardware ID
+                Name (_CID, "GTFA9873")  // _CID: Compatible ID
                 Name (_UID, Zero)  // _UID: Unique ID
                 Alias (\_SB.PSUB, _SUB)
-                Name (_DEP, Package (0x02)  // _DEP: Dependencies
+                Name (_DEP, Package (0x03)  // _DEP: Dependencies
                 {
                     \_SB.GIO0, 
-                    \_SB.I2C4
+                    \_SB.I2C4, 
+                    \_SB.PEP0
                 })
+                OperationRegion (GP02, SystemMemory, 0x0F102000, 0x10)
+                Field (GP02, DWordAcc, NoLock, Preserve)
+                {
+                    CFG2,   32, 
+                    OUT2,   32
+                }
+                OperationRegion (GP65, SystemMemory, 0x0F165000, 0x10)
+                Field (GP65, DWordAcc, NoLock, Preserve)
+                {
+                    CF65,   32, 
+                    OU65,   32
+                }
+                Method (_INI, 0, NotSerialized)
+                {
+                    CFG2 = 0x0200
+                    OUT2 = Zero
+                    CF65 = 0x0200
+                    OU65 = Zero
+                }
+                Method (_PS0, 0, NotSerialized)
+                {
+                    CFG2 = 0x0200
+                    OUT2 = Zero
+                    CF65 = 0x0200
+                    OU65 = Zero
+                }
+                Method (_PS3, 0, NotSerialized)
+                {
+                }
+                Method (_STA, 0, NotSerialized)
+                {
+                    Return (0x0F)
+                }
                 Method (_CRS, 0, NotSerialized)  // _CRS: Current Resource Settings
                 {
                     Name (RBUF, ResourceTemplate ()
                     {
-                        I2cSerialBusV2 (0x0034, ControllerInitiated, 0x000186A0,
+                        I2cSerialBus (0x0034, ControllerInitiated, 0x00061A80,
                             AddressingMode7Bit, "\\_SB.I2C4",
-                            0x00, ResourceConsumer, , Exclusive,
+                            0x00, ResourceConsumer, ,
                             )
+                        GpioInt (Edge, ActiveLow, Exclusive, PullUp, 0x0000,
+                            "\\_SB.GIO0", 0x00, ResourceConsumer, ,
+                            )
+                            {
+                                0x0066
+                            }
                     })
-                    Return (RBUF) /* \_SB_.ADSP.ADCM.AUDD.SPK1._CRS.RBUF */
+                    Return (RBUF)
                 }
             }
 
             Device (SPK2)
             {
-                Name (_HID, "GTFA9873")  // _HID: Hardware ID
+                Name (_HID, "GTFA9874")  // _HID: Hardware ID
+                Name (_CID, "GTFA9873")  // _CID: Compatible ID
                 Name (_UID, One)  // _UID: Unique ID
                 Alias (\_SB.PSUB, _SUB)
-                Name (_DEP, Package (0x02)  // _DEP: Dependencies
+                Name (_DEP, Package (0x03)  // _DEP: Dependencies
                 {
                     \_SB.GIO0, 
-                    \_SB.I2C4
+                    \_SB.I2C4, 
+                    \_SB.PEP0
                 })
+                OperationRegion (GP06, SystemMemory, 0x0F106000, 0x10)
+                Field (GP06, DWordAcc, NoLock, Preserve)
+                {
+                    CFG6,   32, 
+                    OUT6,   32
+                }
+                Method (_INI, 0, NotSerialized)
+                {
+                    CFG6 = 0x0200
+                    OUT6 = Zero
+                }
+                Method (_PS0, 0, NotSerialized)
+                {
+                    CFG6 = 0x0200
+                    OUT6 = Zero
+                }
+                Method (_PS3, 0, NotSerialized)
+                {
+                }
+                Method (_STA, 0, NotSerialized)
+                {
+                    Return (0x0F)
+                }
                 Method (_CRS, 0, NotSerialized)  // _CRS: Current Resource Settings
                 {
                     Name (RBUF, ResourceTemplate ()
                     {
-                        I2cSerialBusV2 (0x0035, ControllerInitiated, 0x000186A0,
+                        I2cSerialBus (0x0035, ControllerInitiated, 0x00061A80,
                             AddressingMode7Bit, "\\_SB.I2C4",
-                            0x00, ResourceConsumer, , Exclusive,
+                            0x00, ResourceConsumer, ,
                             )
+                        GpioInt (Edge, ActiveLow, Exclusive, PullUp, 0x0000,
+                            "\\_SB.GIO0", 0x00, ResourceConsumer, ,
+                            )
+                            {
+                                0x002D
+                            }
                     })
-                    Return (RBUF) /* \_SB_.ADSP.ADCM.AUDD.SPK2._CRS.RBUF */
+                    Return (RBUF)
                 }
             }
         }
@@ -23667,10 +23898,9 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Alias (\_SB.PSUB, _SUB)
             Name (_UID, Zero)  // _UID: Unique ID
             Name (_CCA, Zero)  // _CCA: Cache Coherency Attribute
-            Name (_DEP, Package (0x02)  // _DEP: Dependencies
+            Name (_DEP, Package (One)  // _DEP: Dependencies
             {
-                \_SB.PEP0, 
-                \_SB.UCS0
+                \_SB.PEP0
             })
             Name (_CRS, ResourceTemplate ()  // _CRS: Current Resource Settings
             {
@@ -24216,6 +24446,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
         Device (UCS0)
         {
             Name (_HID, "QCOM0AA4")  // _HID: Hardware ID
+            Method (_STA, 0, NotSerialized)
+            {
+                Return (Zero)
+            }
             Name (_DEP, Package (One)  // _DEP: Dependencies
             {
                 \_SB.PEP0
@@ -25810,6 +26044,25 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_HID, "AWNC8624")  // _HID: Hardware ID
             Name (_UID, One)  // _UID: Unique ID
             Alias (\_SB.PSUB, _SUB)
+            OperationRegion (GP23, SystemMemory, 0x0F123000, 0x10)
+            Field (GP23, DWordAcc, NoLock, Preserve)
+            {
+                CF23,   32, 
+                OU23,   32
+            }
+            Method (_INI, 0, NotSerialized)
+            {
+                CF23 = 0x0200
+                OU23 = 0x02
+            }
+            Method (_PS0, 0, NotSerialized)
+            {
+                CF23 = 0x0200
+                OU23 = 0x02
+            }
+            Method (_PS3, 0, NotSerialized)
+            {
+            }
             Method (_STA, 0, NotSerialized)  // _STA: Status
             {
                 If ((\_SB.HWNH == Zero))
@@ -25825,14 +26078,14 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             Name (_DEP, Package (0x02)  // _DEP: Dependencies
             {
                 \_SB.GIO0, 
-                \_SB.I2C5
+                \_SB.IC10
             })
             Method (_CRS, 0, NotSerialized)  // _CRS: Current Resource Settings
             {
                 Name (RBUF, ResourceTemplate ()
                 {
-                    I2cSerialBusV2 (0x005A, ControllerInitiated, 0x00061A80,
-                        AddressingMode7Bit, "\\_SB.I2C5",
+                    I2cSerialBusV2 (0x0058, ControllerInitiated, 0x00061A80,
+                        AddressingMode7Bit, "\\_SB.IC10",
                         0x00, ResourceConsumer, , Exclusive,
                         )
                     GpioInt (Level, ActiveLow, Exclusive, PullUp, 0x0000,
@@ -25872,10 +26125,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             {
                 Name (RBUF, ResourceTemplate ()
                 {
-                    SpiSerialBusV2 (0x0000, PolarityLow, FourWireMode, 0x08,
-                        ControllerInitiated, 0x005B8D80, ClockPolarityLow,
+                    SpiSerialBus (0x0000, PolarityLow, FourWireMode, 0x08,
+                        ControllerInitiated, 0x004C4B40, ClockPolarityLow,
                         ClockPhaseFirst, "\\_SB.SP14",
-                        0x00, ResourceConsumer, , Exclusive,
+                        0x00, ResourceConsumer, ,
                         )
                     GpioInt (Edge, ActiveLow, ExclusiveAndWake, PullUp, 0x0000,
                         "\\_SB.GIO0", 0x00, ResourceConsumer, ,
@@ -26071,10 +26324,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SDM7280 ", 0x00000003)
             {
                 Name (PBUF, ResourceTemplate ()
                 {
-                    UartSerialBusV2 (0x0001C200, DataBitsEight, StopBitsOne,
+                    UartSerialBus (0x0001C200, DataBitsEight, StopBitsOne,
                         0xC0, LittleEndian, ParityTypeNone, FlowControlHardware,
                         0x0020, 0x0020, "\\_SB.UAR8",
-                        0x00, ResourceConsumer, , Exclusive,
+                        0x00, ResourceConsumer, ,
                         )
                     GpioIo (Exclusive, PullDown, 0x0000, 0x0000, IoRestrictionNone,
                         "\\_SB.GIO0", 0x00, ResourceConsumer, ,

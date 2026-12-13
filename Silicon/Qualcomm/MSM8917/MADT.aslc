@@ -1,0 +1,74 @@
+#include <Library/PcdLib.h>
+
+#include <IndustryStandard/Acpi.h>
+
+//
+// MSM8917: 4x Cortex-A53 (single Cluster), QGIC2 (GICv2)
+//
+#define MSM8917_GICC(Index, Mpidr, PmuGsiv)                                     \
+  {                                                                             \
+    .Type                          = EFI_ACPI_6_6_GIC,                          \
+    .Length                        = sizeof (EFI_ACPI_6_6_GIC_STRUCTURE),       \
+    .PhysicalBaseAddress           = FixedPcdGet64 (PcdGicInterruptInterfaceBase), \
+    .GICV                          = 0,                                         \
+    .GICH                          = 0,                                         \
+    .Flags                         = EFI_ACPI_6_6_GIC_ENABLED,                  \
+    .MPIDR                         = Mpidr,                                     \
+    .PerformanceInterruptGsiv      = PmuGsiv,                                   \
+    .VGICMaintenanceInterrupt      = 0,                                         \
+    .CPUInterfaceNumber            = Index,                                     \
+    .AcpiProcessorUid              = Index,                                     \
+    .ProcessorPowerEfficiencyClass = 0                                          \
+  }
+
+//
+// MADT Table Structure (Quad-Core Cortex-A53)
+//
+typedef struct {
+  EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER MadtHeader;
+  EFI_ACPI_6_6_GIC_STRUCTURE                          GicC[4];
+  EFI_ACPI_6_6_GIC_DISTRIBUTOR_STRUCTURE              GicD;
+} EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE;
+
+//
+// MADT Table
+//
+EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
+  .MadtHeader = {
+    .Header = {
+      .Signature                     = EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE,
+      .Length                        = sizeof (EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE),
+      .Revision                      = EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_REVISION,
+      .OemId                         = {'Q', 'C', 'O', 'M', ' ', ' '},
+      .OemTableId                    = FixedPcdGet64 (PcdAcpiDefaultOemTableId),
+      .OemRevision                   = FixedPcdGet32 (PcdAcpiDefaultOemRevision),
+      .CreatorId                     = FixedPcdGet32 (PcdAcpiDefaultCreatorId),
+      .CreatorRevision               = FixedPcdGet32 (PcdAcpiDefaultCreatorRevision)
+    }
+  },
+
+  //
+  // GIC CPU Interfaces (4x Cortex-A53: MPIDR 0x100-0x103, PMU = PPI 7 -> GSIV 23)
+  //
+  .GicC = {
+    [0] = MSM8917_GICC (0, 0x100, 23),
+    [1] = MSM8917_GICC (1, 0x101, 23),
+    [2] = MSM8917_GICC (2, 0x102, 23),
+    [3] = MSM8917_GICC (3, 0x103, 23)
+  },
+
+  //
+  // GIC Distributor
+  //
+  .GicD = {
+    .Type                            = EFI_ACPI_6_6_GICD,
+    .Length                          = sizeof (EFI_ACPI_6_6_GIC_DISTRIBUTOR_STRUCTURE),
+    .PhysicalBaseAddress             = FixedPcdGet64 (PcdGicDistributorBase),
+    .GicVersion                      = EFI_ACPI_6_6_GIC_V2
+  }
+};
+
+//
+// MADT Table Reference
+//
+VOID *ReferenceAcpiTable = (VOID*)&MadtTable;

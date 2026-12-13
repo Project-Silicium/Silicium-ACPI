@@ -1,0 +1,63 @@
+#include <Library/PcdLib.h>
+
+#include <IndustryStandard/Acpi.h>
+#include <IndustryStandard/DebugPort2Table.h>
+
+#pragma pack(1)
+typedef struct {
+  EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT DbgDeviceInfo;
+  EFI_ACPI_6_6_GENERIC_ADDRESS_STRUCTURE        BaseAddressRegister;
+  UINT32                                        AddressSize;
+  UINT8                                         NameSpaceString[10];
+} MSM8917_DBG2_DEVICE_INFO;
+
+typedef struct {
+  EFI_ACPI_DEBUG_PORT_2_DESCRIPTION_TABLE Description;
+  MSM8917_DBG2_DEVICE_INFO                DbgInfo;
+} MSM8917_DBG2_TABLE;
+#pragma pack()
+
+MSM8917_DBG2_TABLE Dbg2Table = {
+  .Description = {
+    .Header = {
+      .Signature       = EFI_ACPI_6_6_DEBUG_PORT_2_TABLE_SIGNATURE,
+      .Length          = sizeof (MSM8917_DBG2_TABLE),
+      .Revision        = EFI_ACPI_DEBUG_PORT_2_TABLE_REVISION,
+      .OemId           = {'Q', 'C', 'O', 'M', ' ', ' '},
+      .OemTableId      = FixedPcdGet64 (PcdAcpiDefaultOemTableId),
+      .OemRevision     = FixedPcdGet32 (PcdAcpiDefaultOemRevision),
+      .CreatorId       = FixedPcdGet32 (PcdAcpiDefaultCreatorId),
+      .CreatorRevision = FixedPcdGet32 (PcdAcpiDefaultCreatorRevision)
+    },
+    .OffsetDbgDeviceInfo = OFFSET_OF (MSM8917_DBG2_TABLE, DbgInfo),
+    .NumberDbgDeviceInfo = 1
+  },
+
+  .DbgInfo = {
+    .DbgDeviceInfo = {
+      .Revision                        = EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT_REVISION,
+      .Length                          = sizeof (MSM8917_DBG2_DEVICE_INFO),
+      .NumberofGenericAddressRegisters = 1,
+      .NameSpaceStringLength           = sizeof ("\\_SB.UAR0"),
+      .NameSpaceStringOffset           = OFFSET_OF (MSM8917_DBG2_DEVICE_INFO, NameSpaceString),
+      .OemDataLength                   = 0,
+      .OemDataOffset                   = 0,
+      .PortType                        = EFI_ACPI_DBG2_PORT_TYPE_SERIAL,
+      .PortSubtype                     = 0x000A, // Qualcomm MSM UARTDM
+      .Reserved                        = {0, 0},
+      .BaseAddressRegisterOffset       = OFFSET_OF (MSM8917_DBG2_DEVICE_INFO, BaseAddressRegister),
+      .AddressSizeOffset               = OFFSET_OF (MSM8917_DBG2_DEVICE_INFO, AddressSize)
+    },
+    .BaseAddressRegister = {
+      .AddressSpaceId    = EFI_ACPI_6_6_SYSTEM_MEMORY,
+      .RegisterBitWidth  = 32,
+      .RegisterBitOffset = 0,
+      .AccessSize        = EFI_ACPI_6_6_DWORD,
+      .Address           = 0x078B0000
+    },
+    .AddressSize     = 0x1000,
+    .NameSpaceString = "\\_SB.UAR0"
+  }
+};
+
+VOID *ReferenceAcpiTable = (VOID *)&Dbg2Table;

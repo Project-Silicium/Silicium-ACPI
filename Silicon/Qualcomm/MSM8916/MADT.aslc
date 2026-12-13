@@ -1,0 +1,53 @@
+#include <Library/PcdLib.h>
+
+#include <IndustryStandard/Acpi.h>
+
+//
+// MSM8916: QGIC2 (GICv2), single CPU (Core 0, MPIDR 0x0) for stock non-PSCI-CPU_ON TZ
+//
+typedef struct {
+  EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER MadtHeader;
+  EFI_ACPI_6_6_GIC_STRUCTURE                          GicC[1];
+  EFI_ACPI_6_6_GIC_DISTRIBUTOR_STRUCTURE              GicD;
+} EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE;
+
+EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE MadtTable = {
+  .MadtHeader = {
+    .Header = {
+      .Signature                     = EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE,
+      .Length                        = sizeof (EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE),
+      .Revision                      = EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_REVISION,
+      .OemId                         = {'Q', 'C', 'O', 'M', ' ', ' '},
+      .OemTableId                    = FixedPcdGet64 (PcdAcpiDefaultOemTableId),
+      .OemRevision                   = FixedPcdGet32 (PcdAcpiDefaultOemRevision),
+      .CreatorId                     = FixedPcdGet32 (PcdAcpiDefaultCreatorId),
+      .CreatorRevision               = FixedPcdGet32 (PcdAcpiDefaultCreatorRevision)
+    }
+  },
+
+  .GicC = {
+    [0] = {
+      .Type                          = EFI_ACPI_6_6_GIC,
+      .Length                        = sizeof (EFI_ACPI_6_6_GIC_STRUCTURE),
+      .PhysicalBaseAddress           = FixedPcdGet64 (PcdGicInterruptInterfaceBase),
+      .GICV                          = 0,
+      .GICH                          = 0,
+      .Flags                         = EFI_ACPI_6_6_GIC_ENABLED,
+      .MPIDR                         = 0x000,
+      .PerformanceInterruptGsiv      = 23,
+      .VGICMaintenanceInterrupt      = 0,
+      .CPUInterfaceNumber            = 0,
+      .AcpiProcessorUid              = 0,
+      .ProcessorPowerEfficiencyClass = 0
+    }
+  },
+
+  .GicD = {
+    .Type                            = EFI_ACPI_6_6_GICD,
+    .Length                          = sizeof (EFI_ACPI_6_6_GIC_DISTRIBUTOR_STRUCTURE),
+    .PhysicalBaseAddress             = FixedPcdGet64 (PcdGicDistributorBase),
+    .GicVersion                      = EFI_ACPI_6_6_GIC_V2
+  }
+};
+
+VOID *ReferenceAcpiTable = (VOID*)&MadtTable;
