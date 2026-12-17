@@ -13,7 +13,7 @@
 [000h 0000 004h]                   Signature : "APIC"    [Multiple APIC Description Table (MADT)]
 [004h 0004 004h]                Table Length : 000002EC
 [008h 0008 001h]                    Revision : 05
-[009h 0009 001h]                    Checksum : 00     /* Incorrect checksum, should be 0D */
+[009h 0009 001h]                    Checksum : 00     /* Incorrect checksum, should be 0E */
 [00Ah 0010 006h]                      Oem ID : "QCOM  "
 [010h 0016 008h]                Oem Table ID : "QCOMEDK2"
 [018h 0024 004h]                Oem Revision : 00008180
@@ -203,7 +203,7 @@
 [294h 0660 004h]       Virtual GIC Interrupt : 00000018
 [298h 0664 008h]  Redistributor Base Address : 0000000000000000
 [2A0h 0672 008h]                   ARM MPIDR : 0000000000000700
-[2A8h 0680 001h]            Efficiency Class : 02
+[2A8h 0680 001h]            Efficiency Class : 01
 [2A9h 0681 001h]                    Reserved : 00
 [2AAh 0682 002h]      SPE Overflow Interrupt : 0000
 [2ACh 0684 002h]              TRBE Interrupt : 180C
@@ -219,7 +219,7 @@
 
 [2C4h 0708 001h]               Subtable Type : 0E [Generic Interrupt Redistributor]
 [2C5h 0709 001h]                      Length : 10
-[2C7h 0711 002h]                    Reserved : 0000
+[2C6h 0710 002h]                    Reserved : 0000
 [2C8h 0712 008h]                Base Address : 0000000017A60000
 [2D0h 0720 004h]                      Length : 00100000
 
@@ -277,7 +277,7 @@ Raw Table Data: Length 748 (0x2EC)
     0270: 15 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  // ................
     0280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  // ................
     0290: 00 00 00 00 18 00 00 00 00 00 00 00 00 00 00 00  // ................
-    02A0: 00 07 00 00 00 00 00 00 02 00 00 00 0C 18 00 00  // ................
+    02A0: 00 07 00 00 00 00 00 00 01 00 00 00 0C 18 00 00  // ................
     02B0: 00 00 00 00 00 00 A0 17 00 00 00 00 00 00 00 00  // ................
     02C0: 03 00 00 00 0E 10 00 00 00 00 A6 17 00 00 00 00  // ................
     02D0: 00 00 10 00 0D 18 00 00 00 00 00 00 00 00 A1 17  // ................
